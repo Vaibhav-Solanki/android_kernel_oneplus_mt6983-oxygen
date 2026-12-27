@@ -781,7 +781,14 @@ inline void ufsf_suspend(struct ufsf_feature *ufsf, bool is_system_pm)
 	 * and reset_wait_work is executed late,
 	 * we can enter here before ufsf_reset() cleans up the feature's reset sequence.
 	 */
-	flush_work(&ufsf->reset_wait_work);
+	/*
+	 * ufsf_slave_configure() marks the feature layer in use for every
+	 * Samsung device, but ufsf_set_init_state() only runs for QLC parts.
+	 * On other parts reset_wait_work was never initialised, and flushing
+	 * it warns in __flush_work() on every runtime suspend.
+	 */
+	if (ufsf->reset_wait_work.func)
+		flush_work(&ufsf->reset_wait_work);
 
 #if defined(CONFIG_UFSSHPB)
 	/*
