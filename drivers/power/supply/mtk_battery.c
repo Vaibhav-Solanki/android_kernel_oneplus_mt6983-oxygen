@@ -935,7 +935,16 @@ void battery_service_data_init(struct mtk_battery *gm)
 #else
 	bs_data->psd.name = "mtk-battery",
 #endif
+#ifndef OPLUS_FEATURE_CHG_BASIC
 	bs_data->psd.type = POWER_SUPPLY_TYPE_BATTERY;
+#else
+	/*
+	 * The OPLUS charger registers the real "battery" supply. Do not present this
+	 * disabled MediaTek gauge as a second system battery: userspace that sums all
+	 * batteries (UPower) would otherwise show 0%.
+	 */
+	bs_data->psd.type = POWER_SUPPLY_TYPE_UNKNOWN;
+#endif
 	bs_data->psd.properties = battery_props;
 	bs_data->psd.num_properties = ARRAY_SIZE(battery_props);
 	bs_data->psd.get_property = battery_psy_get_property;
