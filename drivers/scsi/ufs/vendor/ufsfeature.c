@@ -511,7 +511,15 @@ inline void ufsf_slave_configure(struct ufsf_feature *ufsf,
 			 ufsf->slave_conf_cnt);
 
 	}
-	schedule_work(&ufsf->device_check_work);
+
+	/*
+	 * This is called for every Samsung device, but the work items are only
+	 * initialised by ufsf_set_init_state(), which runs for QLC parts alone.
+	 * Queueing the zeroed work_struct trips WARN_ON(!list_empty()) in
+	 * __queue_work() once per boot and never runs anything.
+	 */
+	if (ufsf->device_check_work.func)
+		schedule_work(&ufsf->device_check_work);
 }
 
 inline int ufsf_prep_fn(struct ufsf_feature *ufsf, struct ufshcd_lrb *lrbp)
