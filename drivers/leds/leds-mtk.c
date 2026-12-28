@@ -460,6 +460,20 @@ int mt_leds_parse_dt(struct mt_led_data *mdev, struct fwnode_handle *fwnode)
 		pr_info("No max-hw-brightness, use default value 1023");
 		mdev->conf.max_hw_brightness = 1023;
 	}
+	/*
+	 * vitamin: the panel takes a 12-bit level (its driver clamps anything
+	 * above 4095), but the stock device tree gives 10239 for both the class
+	 * range and the hardware range. The AOSP composer scales its 0..1
+	 * brightness by max_brightness, so the panel reached full brightness at
+	 * 40 % and the rest of the range did nothing. Keep the class range and
+	 * map it onto the range the panel really has.
+	 */
+	if (!strcmp(mdev->conf.cdev.name, "lcd-backlight") &&
+	    mdev->conf.max_hw_brightness > 4095) {
+		pr_info("lcd-backlight: max-hw-brightness %u -> 4095",
+			mdev->conf.max_hw_brightness);
+		mdev->conf.max_hw_brightness = 4095;
+	}
 	ret = fwnode_property_read_u32(fwnode,
 		"min-hw-brightness", &(mdev->conf.min_hw_brightness));
 	if (ret) {
