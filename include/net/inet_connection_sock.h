@@ -143,6 +143,20 @@ struct inet_connection_sock {
 #define ICSK_CA_PRIV_SIZE      (13 * sizeof(u64))
 };
 
+
+static inline unsigned char
+inet_csk_unhashed_state(const struct inet_connection_sock *icsk)
+{
+	return (unsigned char)icsk->android_kabi_reserved1;
+}
+
+static inline void
+inet_csk_set_unhashed_state(struct inet_connection_sock *icsk,
+			    unsigned char state)
+{
+	icsk->android_kabi_reserved1 = state;
+}
+
 #define ICSK_TIME_RETRANS	1	/* Retransmit timer */
 #define ICSK_TIME_DACK		2	/* Delayed ack timer */
 #define ICSK_TIME_PROBE0	3	/* Zero window probe timer */
@@ -293,14 +307,9 @@ static inline int inet_csk_reqsk_queue_is_full(const struct sock *sk)
 bool inet_csk_reqsk_queue_drop(struct sock *sk, struct request_sock *req);
 void inet_csk_reqsk_queue_drop_and_put(struct sock *sk, struct request_sock *req);
 
-static inline void inet_csk_prepare_for_destroy_sock(struct sock *sk)
-{
-	/* The below has to be done to allow calling inet_csk_destroy_sock */
-	sock_set_flag(sk, SOCK_DEAD);
-	percpu_counter_inc(sk->sk_prot->orphan_count);
-}
 
 void inet_csk_destroy_sock(struct sock *sk);
+void inet_csk_prepare_for_destroy_sock(struct sock *sk);
 void inet_csk_prepare_forced_close(struct sock *sk);
 
 /*
