@@ -1199,7 +1199,9 @@ static void mtk_aie_vb2_request_complete(struct vb2_buffer *vb)
 {
 	struct mtk_aie_ctx *ctx = vb2_get_drv_priv(vb->vb2_queue);
 
-	v4l2_ctrl_request_complete(vb->req_obj.req, &ctx->hdl);
+	/* ctx->hdl is only initialised when the controls are built in */
+	if (ctx->hdl.lock)
+		v4l2_ctrl_request_complete(vb->req_obj.req, &ctx->hdl);
 }
 
 static int mtk_aie_querycap(struct file *file, void *fh,
@@ -1762,7 +1764,9 @@ static void mtk_aie_device_run(void *priv)
 	//mtk_aie_mmdvfs_set(fd, 1, fd->aie_cfg->freq_level);
 
 	/* Complete request controls if any */
-	v4l2_ctrl_request_complete(src_buf->vb2_buf.req_obj.req, &ctx->hdl);
+	if (ctx->hdl.lock)
+		v4l2_ctrl_request_complete(src_buf->vb2_buf.req_obj.req,
+					   &ctx->hdl);
 
 	atomic_inc(&fd->num_composing);
 

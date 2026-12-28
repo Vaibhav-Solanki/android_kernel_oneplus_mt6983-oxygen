@@ -4500,6 +4500,15 @@ void v4l2_ctrl_request_complete(struct media_request *req,
 		return;
 
 	/*
+	 * Some vendor drivers (mtk_aie, mtk_imgsys) pass a main handler that
+	 * was never set up with v4l2_ctrl_handler_init(). Such a handler has
+	 * no controls to copy and no lock to take, so leave the request alone
+	 * instead of binding a new control object to it.
+	 */
+	if (!main_hdl->lock)
+		return;
+
+	/*
 	 * Note that it is valid if nothing was found. It means
 	 * that this request doesn't have any controls and so just
 	 * wants to leave the controls unchanged.
