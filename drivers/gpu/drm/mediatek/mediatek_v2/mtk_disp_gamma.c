@@ -250,6 +250,12 @@ static int mtk_gamma_write_12bit_lut_reg(struct mtk_ddp_comp *comp,
 		goto gamma_write_lut_unlock;
 	}
 
+	if (!atomic_read(&g_gamma_is_clock_on[id])) {
+		DDPINFO("%s: gamma clock is not on for table [%d]\n", __func__, id);
+		ret = -EFAULT;
+		goto gamma_write_lut_unlock;
+	}
+
 	if (g_gamma_data_mode == HW_12BIT_MODE_12BIT) {
 		block_num = DISP_GAMMA_12BIT_LUT_SIZE / DISP_GAMMA_BLOCK_SIZE;
 	} else if (g_gamma_data_mode == HW_12BIT_MODE_8BIT) {
@@ -474,6 +480,12 @@ static void disp_gamma_wait_sof_irq(void)
 	int sram_out_sel;
 	int sram_config;
 	struct mtk_ddp_comp *comp_gamma = default_comp;
+	int id = index_of_gamma(comp_gamma->id);
+
+	if (!atomic_read(&g_gamma_is_clock_on[id])) {
+		DDPINFO("%s: gamma clock is not on [%d]\n", __func__, id);
+		return;
+	}
 
 	if (atomic_read(&g_gamma_sof_irq_available) == 0) {
 		DDPINFO("wait_event_interruptible\n");
