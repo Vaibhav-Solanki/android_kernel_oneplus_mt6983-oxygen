@@ -1500,7 +1500,7 @@ static int mt6375_chg_get_property(struct power_supply *psy,
 	u16 data;
 	u32 _val = 0;
 
-	mt_dbg(ddata->dev, "psp=%d\n", psp);
+	dev_dbg(ddata->dev, "psp=%d\n", psp);
 	switch (psp) {
 	case POWER_SUPPLY_PROP_MANUFACTURER:
 		val->strval = MT6375_MANUFACTURER;
@@ -1597,7 +1597,7 @@ static int mt6375_chg_set_property(struct power_supply *psy,
 	int ret = 0;
 	struct mt6375_chg_data *ddata = power_supply_get_drvdata(psy);
 
-	mt_dbg(ddata->dev, "psp=%d\n", psp);
+	dev_dbg(ddata->dev, "psp=%d\n", psp);
 	switch (psp) {
 /*#ifdef OPLUS_FEATURE_CHG_BASIC*/
 	case POWER_SUPPLY_PROP_TYPE:

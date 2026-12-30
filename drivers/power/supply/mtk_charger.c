@@ -5358,7 +5358,7 @@ static int wls_psy_get_prop(struct power_supply *psy,
 	static bool pre_wls_online;
 
 	if (!chip || !is_wls_ocm_available(chip) || !info) {
-		pr_err("g_oplus_chip or pinfo or wireless mod not found\n");
+		pr_debug("g_oplus_chip or pinfo or wireless mod not found\n");
 		return -ENODEV;
 	}
 
