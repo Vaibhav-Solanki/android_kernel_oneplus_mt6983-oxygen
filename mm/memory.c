@@ -4659,8 +4659,13 @@ vm_fault_t do_swap_page(struct vm_fault *vmf)
 		goto out;
 	}
 
-	/* Prevent swapoff from happening to us. */
-	si = get_swap_device(entry);
+	/*
+	 * No get_swap_device() here: on this kernel it is rcu_read_lock(), and this
+	 * function sleeps (lock_page_or_retry, swap_readpage), which raised the
+	 * rcu_note_context_switch warning. ACK reverted the same change for that
+	 * reason (277b311ae170); the vendor source sync brought it back.
+	 */
+	si = swp_swap_info(entry);
 	if (unlikely(!si))
 		goto out;
 
@@ -5209,8 +5214,6 @@ pte_set_done:
 unlock:
 	pte_unmap_unlock(vmf->pte, vmf->ptl);
 out:
-	if (si)
-		put_swap_device(si);
 	return ret;
 out_nomap:
 	pte_unmap_unlock(vmf->pte, vmf->ptl);
@@ -5233,8 +5236,6 @@ out_release:
 		unlock_page(swapcache);
 		put_page(swapcache);
 	}
-	if (si)
-		put_swap_device(si);
 	return ret;
 }
 
